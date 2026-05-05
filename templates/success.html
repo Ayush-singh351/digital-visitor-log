@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Saved</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="center-page">
+    <section class="success-card">
+        {% if db_error %}
+            <div class="alert warning">{{ db_error }}</div>
+        {% endif %}
+
+        {% if record %}
+            <div class="success-icon">✓</div>
+            <span class="eyebrow">Check-in Completed</span>
+            <h1>Visitor Saved</h1>
+            <p>{{ record.name }} has been added to MongoDB visitor records.</p>
+            <img class="success-photo" src="{{ url_for('static', filename='captures/' + record.photo) }}" alt="{{ record.name }}">
+
+            <div class="summary-list">
+                <div>
+                    <span>Face Status</span>
+                    <strong>{{ record.face_status }}</strong>
+                </div>
+                <div>
+                    <span>Person To Meet</span>
+                    <strong>{{ record.person_to_meet }}</strong>
+                </div>
+                {% if record.matched_visitor %}
+                    <div>
+                        <span>Possible Match</span>
+                        <strong>{{ record.matched_visitor }} ({{ record.similarity }})</strong>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <span class="eyebrow">Record Missing</span>
+            <h1>Record Not Found</h1>
+            <p>The visitor entry could not be loaded from MongoDB.</p>
+        {% endif %}
+
+        <div class="button-row">
+            <a class="button primary" href="{{ url_for('home') }}">New Entry</a>
+            <a class="button dark" href="{{ url_for('view') }}">View Records</a>
+        </div>
+    </section>
+</body>
+</html>

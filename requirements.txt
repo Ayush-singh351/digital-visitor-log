@@ -1,0 +1,4 @@
+Flask==3.0.3
+opencv-python==4.10.0.84
+pymongo==4.10.1
+python-dotenv==1.0.1

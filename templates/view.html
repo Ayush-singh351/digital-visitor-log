@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Records</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <nav class="nav-shell">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark">DV</span>
+                <span>
+                    <strong>Digital Visitor Log</strong>
+                    <small>MongoDB Records</small>
+                </span>
+            </a>
+            <div class="nav-actions">
+                <span class="db-pill {{ 'offline' if db_error else 'online' }}">{{ 'MongoDB Offline' if db_error else 'MongoDB Online' }}</span>
+                <a class="button ghost" href="{{ url_for('home') }}">New Entry</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        {% if db_error %}
+            <div class="alert warning">{{ db_error }}</div>
+        {% endif %}
+
+        <section class="records-head">
+            <div>
+                <span class="eyebrow">Visitor Database</span>
+                <h1>Records</h1>
+            </div>
+            <div class="stats-grid compact">
+                <article class="stat-card">
+                    <span>Total Visitors</span>
+                    <strong>{{ stats.total }}</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Today</span>
+                    <strong>{{ stats.today }}</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Returning</span>
+                    <strong>{{ stats.returning }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="table-card">
+            {% if records %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Date & Time</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Purpose</th>
+                                <th>Person To Meet</th>
+                                <th>Face Status</th>
+                                <th>Matched Visitor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td><img class="avatar" src="{{ url_for('static', filename='captures/' + record.photo) }}" alt="{{ record.name }}"></td>
+                                    <td>{{ record.timestamp }}</td>
+                                    <td><strong>{{ record.name }}</strong></td>
+                                    <td>{{ record.phone }}</td>
+                                    <td>{{ record.purpose }}</td>
+                                    <td>{{ record.person_to_meet }}</td>
+                                    <td><span class="badge">{{ record.face_status }}</span></td>
+                                    <td>
+                                        {% if record.matched_visitor %}
+                                            {{ record.matched_visitor }} <span class="muted">({{ record.similarity }})</span>
+                                        {% else %}
+                                            <span class="muted">No match</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h2>No records found</h2>
+                    <p>Visitor entries saved in MongoDB will appear here.</p>
+                    <a class="button primary" href="{{ url_for('home') }}">Create Entry</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

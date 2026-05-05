@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Visitor Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <nav class="nav-shell">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark">DV</span>
+                <span>
+                    <strong>Digital Visitor Log</strong>
+                    <small>Facial Recognition System</small>
+                </span>
+            </a>
+            <div class="nav-actions">
+                <span class="db-pill {{ 'offline' if db_error else 'online' }}">{{ 'MongoDB Offline' if db_error else 'MongoDB Online' }}</span>
+                <a class="button ghost" href="{{ url_for('view') }}">Visitor Records</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        {% if db_error %}
+            <div class="alert warning">{{ db_error }} Use <strong>mongod</strong> or MongoDB Compass before saving records.</div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert danger">{{ error }}</div>
+        {% endif %}
+
+        <section class="hero-band">
+            <div>
+                <span class="eyebrow">Security Desk</span>
+                <h1>Visitor entry with face verification</h1>
+                <p>Manage walk-ins, store visitor photos, and identify possible returning visitors from MongoDB records.</p>
+            </div>
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total Visitors</span>
+                    <strong>{{ stats.total }}</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Today</span>
+                    <strong>{{ stats.today }}</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Returning</span>
+                    <strong>{{ stats.returning }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="entry-grid">
+            <form class="panel form-panel" action="{{ url_for('submit') }}" method="POST" id="visitorForm">
+                <div class="section-heading">
+                    <span class="section-icon">01</span>
+                    <div>
+                        <h2>Visitor Details</h2>
+                        <p>Required check-in information</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    <label>
+                        <span>Visitor Name</span>
+                        <input name="name" type="text" placeholder="Full name" required>
+                    </label>
+
+                    <label>
+                        <span>Phone Number</span>
+                        <input name="phone" type="tel" placeholder="Mobile number" required>
+                    </label>
+
+                    <label>
+                        <span>Purpose</span>
+                        <input name="purpose" type="text" placeholder="Meeting, delivery, interview" required>
+                    </label>
+
+                    <label>
+                        <span>Person To Meet</span>
+                        <input name="person" type="text" placeholder="Staff or department" required>
+                    </label>
+                </div>
+
+                <input type="hidden" id="image_data" name="image_data">
+                <button class="button primary full" type="submit">Save Visitor Entry</button>
+            </form>
+
+            <aside class="panel camera-panel">
+                <div class="section-heading">
+                    <span class="section-icon">02</span>
+                    <div>
+                        <h2>Face Capture</h2>
+                        <p>Live camera snapshot</p>
+                    </div>
+                </div>
+
+                <div class="camera-box">
+                    <video id="camera" autoplay playsinline></video>
+                    <canvas id="snapshot"></canvas>
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <span>Camera Preview</span>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="button primary" type="button" id="startCamera">Start Camera</button>
+                    <button class="button dark" type="button" id="capturePhoto">Capture Photo</button>
+                </div>
+                <p class="status-text" id="cameraStatus">Camera is not started.</p>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+        const video = document.getElementById("camera");
+        const canvas = document.getElementById("snapshot");
+        const imageData = document.getElementById("image_data");
+        const statusText = document.getElementById("cameraStatus");
+        const startButton = document.getElementById("startCamera");
+        const captureButton = document.getElementById("capturePhoto");
+        const form = document.getElementById("visitorForm");
+        const placeholder = document.getElementById("cameraPlaceholder");
+        let stream = null;
+
+        startButton.addEventListener("click", async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                video.style.display = "block";
+                canvas.style.display = "none";
+                placeholder.style.display = "none";
+                statusText.textContent = "Camera ready. Capture a clear face photo.";
+            } catch (error) {
+                statusText.textContent = "Camera access failed. Allow camera permission in the browser.";
+            }
+        });
+
+        captureButton.addEventListener("click", () => {
+            if (!stream) {
+                statusText.textContent = "Start the camera first.";
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+            imageData.value = canvas.toDataURL("image/jpeg", 0.9);
+            video.style.display = "none";
+            canvas.style.display = "block";
+            placeholder.style.display = "none";
+            statusText.textContent = "Photo captured successfully.";
+        });
+
+        form.addEventListener("submit", (event) => {
+            if (!imageData.value) {
+                event.preventDefault();
+                statusText.textContent = "Please capture a face photo before saving.";
+            }
+        });
+    </script>
+</body>
+</html>
